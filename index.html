@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f12">
+  <title>Condition Log</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Protocol banner: always visible -->
+  <header id="protocol-bar" class="protocol-bar" hidden>
+    <div class="protocol-bar__inner">
+      <div class="protocol-bar__label">Protocol</div>
+      <div id="protocol-summary" class="protocol-bar__summary"></div>
+      <button id="edit-protocol-btn" class="link-btn" type="button">Edit</button>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- ============ FIRST-RUN / PROTOCOL SETUP ============ -->
+    <section id="view-setup" class="view" hidden>
+      <div class="setup-card">
+        <h1 class="setup-title">Define your protocol</h1>
+        <p class="setup-intro">
+          Progress photos only mean something when the conditions are locked.
+          Set them once. Every entry gets checked against this, and anything shot
+          under different conditions is flagged.
+        </p>
+        <form id="protocol-form" class="form">
+          <label class="field">
+            <span class="field__label">Day of week</span>
+            <select id="p-day" class="input">
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+            </select>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">Window start</span>
+              <input id="p-time-start" class="input" type="time" value="07:00">
+            </label>
+            <label class="field">
+              <span class="field__label">Window end</span>
+              <input id="p-time-end" class="input" type="time" value="09:00">
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">Fed state</span>
+              <select id="p-fed" class="input">
+                <option value="fasted">Fasted</option>
+                <option value="fed">Fed</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">Pose</span>
+              <select id="p-pose" class="input">
+                <option value="relaxed">Relaxed</option>
+                <option value="flexed">Flexed</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field__label">Location note</span>
+            <input id="p-location" class="input" type="text"
+                   placeholder="hallway bathroom, overhead light on, door closed">
+          </label>
+
+          <label class="field">
+            <span class="field__label">Height (for FFMI, optional)</span>
+            <div class="field-inline">
+              <input id="p-height" class="input" type="number" inputmode="decimal"
+                     step="0.1" min="0" placeholder="Height">
+              <select id="p-height-unit" class="input input--compact">
+                <option value="cm">cm</option>
+                <option value="in">in</option>
+              </select>
+            </div>
+          </label>
+
+          <button type="submit" class="btn btn--primary btn--block">Save protocol</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ LOG ENTRY ============ -->
+    <section id="view-log" class="view" hidden>
+      <h1 class="view-title">Log entry</h1>
+      <form id="entry-form" class="form">
+        <div class="field-row">
+          <label class="field">
+            <span class="field__label">Date</span>
+            <input id="e-date" class="input" type="date" required>
+          </label>
+          <label class="field">
+            <span class="field__label">Time</span>
+            <input id="e-time" class="input" type="time" required>
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field__label">Weight (lb)</span>
+            <input id="e-weight" class="input" type="number" inputmode="decimal"
+                   step="0.1" min="0" required placeholder="Required">
+          </label>
+          <label class="field">
+            <span class="field__label">Bodyfat % <span class="muted">(optional)</span></span>
+            <input id="e-bf" class="input" type="number" inputmode="decimal"
+                   step="0.1" min="0" max="100" placeholder="Manual only">
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field__label">Fed state</span>
+            <select id="e-fed" class="input">
+              <option value="fasted">Fasted</option>
+              <option value="fed">Fed</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">Pose</span>
+            <select id="e-pose" class="input">
+              <option value="relaxed">Relaxed</option>
+              <option value="flexed">Flexed</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Photos <span class="muted">(front, side, back, extra)</span></span>
+          <div class="photo-grid" id="photo-inputs">
+            <label class="photo-slot" data-slot="front">
+              <input type="file" accept="image/*" data-photo="front" hidden>
+              <span class="photo-slot__placeholder">Front</span>
+            </label>
+            <label class="photo-slot" data-slot="side">
+              <input type="file" accept="image/*" data-photo="side" hidden>
+              <span class="photo-slot__placeholder">Side</span>
+            </label>
+            <label class="photo-slot" data-slot="back">
+              <input type="file" accept="image/*" data-photo="back" hidden>
+              <span class="photo-slot__placeholder">Back</span>
+            </label>
+            <label class="photo-slot" data-slot="extra">
+              <input type="file" accept="image/*" data-photo="extra" hidden>
+              <span class="photo-slot__placeholder">Extra</span>
+            </label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="field__label">Note <span class="muted">(optional)</span></span>
+          <textarea id="e-note" class="input" rows="2"
+                    placeholder="Anything worth remembering about the conditions"></textarea>
+        </label>
+
+        <div id="entry-preview" class="entry-preview" hidden></div>
+
+        <button type="submit" class="btn btn--primary btn--block">Save entry</button>
+      </form>
+    </section>
+
+    <!-- ============ TIMELINE ============ -->
+    <section id="view-timeline" class="view" hidden>
+      <h1 class="view-title">Timeline</h1>
+      <div id="timeline-list" class="timeline"></div>
+      <p id="timeline-empty" class="empty-state" hidden>
+        No entries yet. Log your first one under identical conditions and the
+        comparisons start meaning something.
+      </p>
+    </section>
+
+    <!-- ============ COMPARE ============ -->
+    <section id="view-compare" class="view" hidden>
+      <h1 class="view-title">Compare</h1>
+      <div class="compare-pickers">
+        <label class="field">
+          <span class="field__label">A</span>
+          <select id="compare-a" class="input"></select>
+        </label>
+        <label class="field">
+          <span class="field__label">B</span>
+          <select id="compare-b" class="input"></select>
+        </label>
+      </div>
+      <div id="compare-banner"></div>
+      <div id="compare-panes" class="compare-panes"></div>
+      <p id="compare-empty" class="empty-state" hidden>
+        You need at least two entries to compare.
+      </p>
+    </section>
+
+    <!-- ============ TREND ============ -->
+    <section id="view-trend" class="view" hidden>
+      <h1 class="view-title">Trend</h1>
+      <div id="trend-chart" class="trend-chart"></div>
+      <div class="trend-legend">
+        <span class="legend-item"><span class="dot dot--solid"></span> On-protocol</span>
+        <span class="legend-item"><span class="dot dot--hollow"></span> Off-protocol</span>
+        <span class="legend-item"><span class="dash"></span> 7-entry moving avg</span>
+      </div>
+      <p id="trend-empty" class="empty-state" hidden>
+        No weights logged yet.
+      </p>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="view-settings" class="view" hidden>
+      <h1 class="view-title">Settings</h1>
+
+      <div class="settings-block">
+        <h2 class="settings-heading">Height</h2>
+        <p class="muted">Used only for FFMI. Set once.</p>
+        <div class="field-inline">
+          <input id="s-height" class="input" type="number" inputmode="decimal"
+                 step="0.1" min="0" placeholder="Height">
+          <select id="s-height-unit" class="input input--compact">
+            <option value="cm">cm</option>
+            <option value="in">in</option>
+          </select>
+          <button id="save-height-btn" class="btn" type="button">Save</button>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <h2 class="settings-heading">Data</h2>
+        <p class="muted">Everything stays on this device unless you export it.</p>
+        <div class="btn-row">
+          <button id="export-btn" class="btn" type="button">Export JSON</button>
+          <label class="btn" for="import-input">Import JSON</label>
+          <input id="import-input" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p id="data-status" class="muted data-status"></p>
+      </div>
+
+      <div class="settings-block">
+        <h2 class="settings-heading">FFMI reference</h2>
+        <p class="muted">18–19 untrained · 22–24 trained natural · 25 practical ceiling.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav id="tabbar" class="tabbar" hidden>
+    <button class="tab" data-view="log">
+      <span class="tab__icon">＋</span><span class="tab__text">Log</span>
+    </button>
+    <button class="tab" data-view="timeline">
+      <span class="tab__icon">≡</span><span class="tab__text">Timeline</span>
+    </button>
+    <button class="tab" data-view="compare">
+      <span class="tab__icon">▤</span><span class="tab__text">Compare</span>
+    </button>
+    <button class="tab" data-view="trend">
+      <span class="tab__icon">◠</span><span class="tab__text">Trend</span>
+    </button>
+    <button class="tab" data-view="settings">
+      <span class="tab__icon">⚙</span><span class="tab__text">Settings</span>
+    </button>
+  </nav>
+
+  <!-- ============ MODAL (generic) ============ -->
+  <div id="modal-overlay" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <p id="modal-message" class="modal__message"></p>
+      <div id="modal-actions" class="modal__actions"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
